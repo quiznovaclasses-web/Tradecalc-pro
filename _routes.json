@@ -1,9 +1,5 @@
 {
   "version": 1,
-  "include": [
-    "/sitemap.xml",
-    "/sitemap-status",
-    "/calculators/*"
-  ],
+  "include": ["/sitemap.xml", "/sitemap-status"],
   "exclude": []
 }
