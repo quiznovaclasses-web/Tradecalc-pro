@@ -89,17 +89,6 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-s
 .tcp-language-control option{background:#101c2c;color:#fff}
 @media(max-width:760px){.navlinks{flex-wrap:wrap}.tcp-language-control{margin:4px 0}.tcp-language-control select{max-width:104px}}
 
-
-/* V56 related calculators: responsive, crawlable links that preserve the site's proven ?tool=KEY routes */
-.related-calculators{margin:28px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#102238,#0b1727)}
-.related-calculators h2{margin:0 0 7px;color:var(--text)}
-.related-calculators>p{margin:0 0 14px;color:var(--muted)}
-.related-calculator-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.related-calculator-card{display:block;min-width:0;padding:13px 14px;border:1px solid #314761;border-radius:12px;background:#0d1c2d;color:var(--text);text-decoration:none}
-.related-calculator-card strong{display:block;color:var(--accent);font-size:14px}
-.related-calculator-card small{display:block;color:var(--muted);margin-top:4px;line-height:1.45}
-.related-calculator-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-@media(max-width:620px){.related-calculator-grid{grid-template-columns:1fr}}
 </style>
 
 <style id="article-partner-consolidation-v29">
@@ -178,7 +167,7 @@ html.tool-route .tool-search-wrap{display:none!important}
 <footer><div class="wrap"><div class="footer-row"><span>© <span id="year"></span> TradeCalc Pro. All rights reserved.</span><span>Educational calculator · Trading involves risk.</span></div><nav class="footer-links" aria-label="Legal and company links"><a href="?page=about">About</a><a href="?page=contact">Contact Us</a><a href="?page=privacy">Privacy Policy</a><a href="?page=terms">Terms & Conditions</a><a href="?page=disclaimer">Disclaimer</a><a href="?page=risk">Risk Disclosure</a><a href="?page=cookies">Cookie Policy</a><a href="?page=affiliate">Affiliate Disclosure</a></nav></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
-<script src="calculator-catalog.js?v=56-427-related-fix"></script>
+<script src="calculator-catalog.js?v=53-427-final"></script>
 <script>
 
 (()=>{
@@ -220,41 +209,10 @@ const box=$('directoryGroups');box.innerHTML=[...groups.entries()].map(([group,i
 function initGlobalToolSearch(){const input=$('globalToolSearchInput'),box=$('globalToolSearchResults');if(!input||!box)return;const all=Object.entries(defs).map(([key,d])=>({key,title:d.title,group:extraCatalog.find(x=>x.key===key)?.group||'Trading calculators'}));function draw(){const q=input.value.trim().toLowerCase();if(!q){box.hidden=true;box.innerHTML='';return;}const hits=all.filter(x=>(x.title+' '+x.key+' '+x.group).toLowerCase().includes(q)).slice(0,18);box.innerHTML=hits.length?hits.map(x=>`<button type="button" data-global-tool="${esc(x.key)}"><span>${esc(x.title)}</span><small>${esc(x.group)}</small></button>`).join(''):'<div class="no-match">No calculator found. Try another keyword.</div>';box.hidden=false;}input.addEventListener('input',draw);input.addEventListener('focus',draw);input.addEventListener('keydown',e=>{if(e.key==='Escape'){box.hidden=true;input.blur();}if(e.key==='Enter'){const first=box.querySelector('[data-global-tool]');if(first){e.preventDefault();openGlobalTool(first.dataset.globalTool);}}});box.addEventListener('click',e=>{const b=e.target.closest('[data-global-tool]');if(b)openGlobalTool(b.dataset.globalTool);});document.addEventListener('click',e=>{if(!e.target.closest('#globalToolSearch'))box.hidden=true;});function openGlobalTool(key){box.hidden=true;input.value='';const params=new URLSearchParams(location.search);params.delete('article');params.delete('page');params.set('tool',key);location.href=location.pathname+'?'+params.toString()+'#calculators';}}
 function selectTool(key){current=key;sharedToolMode=false;document.body.classList.remove('shared-tool-mode');history.replaceState(null,'',location.pathname+'?tool='+encodeURIComponent(current)+'#calculators');renderCalc();if(typeof tcpTrack==='function')tcpTrack('page_view',{metadata:{page_type:'calculator',page_key:current,landing_page:false,traffic_source:'internal-navigation'}});}
 function filterTools(){const q=($('toolSearch')?.value||'').trim().toLowerCase();let count=0;document.querySelectorAll('.calculator-tile').forEach(b=>{const visible=(!q||b.textContent.toLowerCase().includes(q)||b.dataset.tool.toLowerCase().includes(q))&&!b.classList.contains('hidden');b.hidden=!visible;if(visible)count++;});document.querySelectorAll('.directory-group').forEach(g=>{g.hidden=!g.querySelector('.calculator-tile:not([hidden])');});document.querySelectorAll('.side .toolbtn').forEach(b=>{const match=!q||b.textContent.toLowerCase().includes(q)||b.dataset.tool.toLowerCase().includes(q);b.classList.toggle('search-hidden',!match);});$('toolSearchCount').textContent=q?`${count} matching calculators`:`${count} browser-based calculators`;const directory=$('calculatorDirectory');if(directory)directory.classList.toggle('no-results',!!q&&count===0);const groupsBox=$('directoryGroups');if(groupsBox)groupsBox.classList.toggle('searching',!!q);} 
-function calculatorGroupForRelated(key){
- const meta=extraCatalog.find(x=>x.key===key);if(meta&&meta.group)return meta.group;
- const groups={crypto:'Crypto & Trading',forex:'Forex',position:'Risk Management',leverage:'Leverage & Margin',risk:'Risk Management',compound:'Investment & Returns',dca:'Crypto & Averaging',breakeven:'Trade Planning',fee:'Fees & Costs',stockpnl:'Stocks & Investing',stockavg:'Stocks & Investing',dividend:'Stocks & Dividends',sip:'Investment & Returns',cagr:'Investment & Returns',brokerage:'Fees & Costs',pe:'Stocks & Valuation',eps:'Stocks & Valuation',roe:'Stocks & Valuation',portfolio:'Portfolio Planning'};
- return groups[key]||'Core Calculators';
-}
-function relatedCalculatorItems(key){
- const currentDef=defs[key];if(!currentDef)return [];
- const group=calculatorGroupForRelated(key);
- const stop=new Set(['calculator','calculate','online','free','tool','total','value','price','amount','rate','number','result','estimate']);
- const tokens=new Set((String(currentDef.title)+' '+group+' '+key).toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2&&!stop.has(t)));
- const ranked=Object.entries(defs).filter(([k])=>k!==key).map(([k,d])=>{
-  const otherGroup=calculatorGroupForRelated(k);
-  const otherTokens=(String(d.title)+' '+otherGroup+' '+k).toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2&&!stop.has(t));
-  let score=otherGroup===group?100:0;
-  for(const token of otherTokens)if(tokens.has(token))score+=token.length>5?12:5;
-  const combined=(String(currentDef.title)+' '+String(d.title)+' '+key+' '+k).toLowerCase();
-  if(/crypto|token|coin|bitcoin|staking|nft/.test(combined)&&/crypto|token|coin|bitcoin|staking|nft/.test(combined))score+=3;
-  if(/forex|pip|lot|currency/.test(combined))score+=3;
-  if(/stock|share|dividend|equity/.test(combined))score+=3;
-  if(/fee|cost|commission|spread|brokerage/.test(combined))score+=3;
-  return {key:k,title:d.title,group:otherGroup,score};
- }).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title));
- const chosen=[];const seen=new Set();
- for(const item of ranked){if(chosen.length===5)break;if(item.score>0&&!seen.has(item.key)){chosen.push(item);seen.add(item.key);}}
- for(const item of ranked){if(chosen.length===5)break;if(!seen.has(item.key)){chosen.push(item);seen.add(item.key);}}
- return chosen;
-}
-function relatedCalculatorHtml(key){
- const items=relatedCalculatorItems(key);if(!items.length)return '';
- return `<section class="related-calculators" aria-labelledby="relatedCalculatorHeading"><h2 id="relatedCalculatorHeading">Related Calculators</h2><p>Explore five related tools from the ${esc(calculatorGroupForRelated(key))} and connected calculation topics.</p><div class="related-calculator-grid">${items.map(x=>`<a class="related-calculator-card" href="/?tool=${encodeURIComponent(x.key)}#calculators" title="Open ${esc(x.title)}"><strong>${esc(x.title)} →</strong><small>${esc(x.group)} · Free online calculator</small></a>`).join('')}</div></section>`;
-}
 function toolSeoText(key,d){
  const title=String(d.title||'Calculator').replace(/\s+/g,' ').trim();
  const meta=extraCatalog.find(x=>x.key===key)||{};
- const group=String(meta.group||calculatorGroupForRelated(key));
+ const group=String(meta.group||'General calculations');
  const fields=d.fields||[];
  const labels=Object.fromEntries(fields.map(f=>[f[0],f[1]]));
  const inputText=fields.map(f=>f[1]).join(', ');
@@ -275,11 +233,9 @@ function toolSeoText(key,d){
   ['Can I use this calculator for any market or situation?',`Use it only where the input definitions and assumptions match your situation. Contract sizes, currencies, fees, tax rules, measurement standards and rounding conventions can vary.`]
  ];
  const formulaBlock=readableFormula.length>1800?readableFormula.slice(0,1800)+' …':readableFormula;
- const relatedMarkup=relatedCalculatorHtml(key);
- const uniqueIntro=`${title} helps you calculate ${title.toLowerCase()} using ${inputText||'the values entered in the form'}. This ${group.toLowerCase()} tool is designed for visitors who need a quick, repeatable calculation with clearly labelled inputs and an instant result. Use the example below to understand the output, then enter your own figures.`;
  return `<div class="tool-ad-anchor" id="toolAdAnchor1"></div><article class="tool-seo-copy">
  <h1>${esc(title)} – Free Online Calculator</h1>
- <p>${esc(uniqueIntro)}</p>
+ <p>${esc(title)} is a free browser-based calculator in the ${esc(group)} category. Enter the values requested above to calculate a result instantly. The calculation runs in your browser and does not require a paid data feed or broker connection.</p>
  ${note?`<p>${esc(note)}</p>`:''}
  <div class="tool-ad-anchor" id="toolAdAnchor2"></div>
  <h2>${esc(title)} formula and calculation method</h2>
@@ -293,8 +249,7 @@ function toolSeoText(key,d){
  <h2>Inputs and accuracy</h2>
  <p>This calculator requests: ${esc(inputText||'the values displayed in the form')}. Use the exact definitions shown beside each field. Where relevant, account for fees, spreads, taxes, contract specifications, currency conversion, rounding and timing that may not be included in a simplified estimate.</p>
  <div class="tool-ad-anchor" id="toolAdAnchor4"></div>
- ${relatedMarkup}
- <h2>Frequently asked questions about ${esc(title.toLowerCase())}</h2>${faqs.map(([q,a])=>`<details class="tool-seo-faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
+ <h2>Frequently asked questions</h2>${faqs.map(([q,a])=>`<details class="tool-seo-faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
  <p class="note">Educational use only. Results depend on the accuracy of your inputs and the assumptions stated on this page. This tool does not provide financial, investment, tax, medical or legal advice.</p>
  </article>`;
 }
@@ -306,10 +261,8 @@ function updateToolSeo(key,d){
   const url=new URL(location.href);url.hash='';url.search='?tool='+encodeURIComponent(key);
   const canonicalUrl='https://quiznovaclasses.online'+url.pathname+url.search;
   if(canonical)canonical.href=canonicalUrl;
-  const pageGroup=calculatorGroupForRelated(key);
-  const fieldHint=(d.fields||[]).slice(0,2).map(f=>String(f[1]).replace(/\s*\([^)]*\)/g,'')).join(' and ');
-  const title=`${d.title} – ${pageGroup} | TradeCalc Pro`;
-  const description=`Free ${d.title.toLowerCase()} for ${pageGroup.toLowerCase()}. Calculate using ${fieldHint||'your own inputs'}. ${String(d.note||'').replace(/\s+/g,' ').slice(0,70)}`.slice(0,158);
+  const title=`${d.title} | Free Online Calculator | TradeCalc Pro`;
+  const description=`Use the free ${d.title.toLowerCase()} from TradeCalc Pro. ${String(d.note||'').slice(0,115)} Enter your values and review an instant estimate online.`.slice(0,158);
   document.title=title;
   const desc=document.querySelector('meta[name="description"]');if(desc)desc.content=description;
   const ogt=document.querySelector('meta[property="og:title"]');if(ogt)ogt.content=title;
